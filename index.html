@@ -515,7 +515,7 @@ function dibujarPlano(){
   var ox = (m.w - M.W*esc)/2, oy = (m.h - M.D*esc)/2;
   vista = {esc:esc, ox:ox, oy:oy};
   var PX = function(x){ return ox + x*esc; };
-  var PY = function(z){ return oy + (M.D - z)*esc; };
+  var PY = function(z){ return oy + z*esc; };
 
   // retícula de 50 cm
   ctx.strokeStyle=cLinea; ctx.globalAlpha=.45; ctx.lineWidth=1;
@@ -526,14 +526,14 @@ function dibujarPlano(){
   // muros
   var gr = 0.12*esc;
   ctx.strokeStyle=cTinta; ctx.lineWidth=gr; ctx.lineJoin='miter';
-  ctx.strokeRect(PX(0)-gr/2, PY(M.D)-gr/2, M.W*esc+gr, M.D*esc+gr);
+  ctx.strokeRect(PX(0)-gr/2, PY(0)-gr/2, M.W*esc+gr, M.D*esc+gr);
 
   // muro verde elegido
   ctx.strokeStyle=E.verde; ctx.lineWidth=gr; ctx.beginPath();
   if(E.muroVerde==='norte'){ ctx.moveTo(PX(0)-gr/2, PY(M.D)); ctx.lineTo(PX(M.W)+gr/2, PY(M.D)); }
   else if(E.muroVerde==='sur'){ ctx.moveTo(PX(0)-gr/2, PY(0)); ctx.lineTo(PX(M.W)+gr/2, PY(0)); }
-  else if(E.muroVerde==='este'){ ctx.moveTo(PX(M.W), PY(M.D)-gr/2); ctx.lineTo(PX(M.W), PY(0)+gr/2); }
-  else { ctx.moveTo(PX(0), PY(M.D)-gr/2); ctx.lineTo(PX(0), PY(0)+gr/2); }
+  else if(E.muroVerde==='este'){ ctx.moveTo(PX(M.W), PY(0)-gr/2); ctx.lineTo(PX(M.W), PY(M.D)+gr/2); }
+  else { ctx.moveTo(PX(0), PY(0)-gr/2); ctx.lineTo(PX(0), PY(M.D)+gr/2); }
   ctx.stroke();
 
   // ventana (muro inferior)
@@ -548,7 +548,7 @@ function dibujarPlano(){
   ctx.strokeStyle=cFondo; ctx.lineWidth=gr+2;
   ctx.beginPath(); ctx.moveTo(PX(0),PY(pz0)); ctx.lineTo(PX(0),PY(pz1)); ctx.stroke();
   ctx.strokeStyle=cSuave; ctx.lineWidth=1.5; ctx.setLineDash([4,4]);
-  ctx.beginPath(); ctx.arc(PX(0),PY(pz0), M.puertaAncho*esc, -Math.PI/2, 0); ctx.stroke();
+  ctx.beginPath(); ctx.arc(PX(0),PY(pz0), M.puertaAncho*esc, 0, Math.PI/2); ctx.stroke();
   ctx.setLineDash([]);
   ctx.strokeStyle=cTinta; ctx.lineWidth=3;
   ctx.beginPath(); ctx.moveTo(PX(0),PY(pz0)); ctx.lineTo(PX(0)+M.puertaAncho*esc, PY(pz0)); ctx.stroke();
@@ -564,7 +564,7 @@ function dibujarPlano(){
   E.piezas.forEach(function(p){
     if(!p.ver) return;
     var b = caja(p);
-    var X=PX(b.x0), Y=PY(b.z1), AN=b.w*esc, AL=b.d*esc;
+    var X=PX(b.x0), Y=PY(b.z0), AN=b.w*esc, AL=b.d*esc;
     var sel = p.id===E.sel, mal = choques.ids.indexOf(p.id)>=0;
     if(p.persona){
       ctx.save();
@@ -590,8 +590,8 @@ function dibujarPlano(){
     if(!esMuro(p) && !p.plano){
       var r=((p.rot%360)+360)%360;
       ctx.strokeStyle = sel?cAcento:cSuave; ctx.lineWidth=3; ctx.beginPath();
-      if(r===0){ ctx.moveTo(X+AN*.22,Y+AL-2); ctx.lineTo(X+AN*.78,Y+AL-2); }
-      else if(r===180){ ctx.moveTo(X+AN*.22,Y+2); ctx.lineTo(X+AN*.78,Y+2); }
+      if(r===0){ ctx.moveTo(X+AN*.22,Y+2); ctx.lineTo(X+AN*.78,Y+2); }
+      else if(r===180){ ctx.moveTo(X+AN*.22,Y+AL-2); ctx.lineTo(X+AN*.78,Y+AL-2); }
       else if(r===90){ ctx.moveTo(X+AN-2,Y+AL*.22); ctx.lineTo(X+AN-2,Y+AL*.78); }
       else { ctx.moveTo(X+2,Y+AL*.22); ctx.lineTo(X+2,Y+AL*.78); }
       ctx.stroke();
@@ -606,9 +606,9 @@ function dibujarPlano(){
   // cotas generales
   ctx.strokeStyle=cSuave; ctx.fillStyle=cSuave; ctx.lineWidth=1;
   ctx.font='600 11px ui-monospace, monospace'; ctx.textBaseline='middle';
-  cota(PX(0), PY(M.D)-26, PX(M.W), PY(M.D)-26, M.W.toFixed(2)+' m', false);
-  cota(PX(M.W)+26, PY(M.D), PX(M.W)+26, PY(0), M.D.toFixed(2)+' m', true);
-  cota(PX(vx0), PY(0)+26, PX(vx1), PY(0)+26, M.ventanaAncho.toFixed(2)+' m', false);
+  cota(PX(0), PY(M.D)+30, PX(M.W), PY(M.D)+30, M.W.toFixed(2)+' m', false);
+  cota(PX(M.W)+28, PY(0), PX(M.W)+28, PY(M.D), M.D.toFixed(2)+' m', true);
+  cota(PX(vx0), PY(0)-28, PX(vx1), PY(0)-28, M.ventanaAncho.toFixed(2)+' m', false);
 
   function cota(x1,y1,x2,y2,txt,vert){
     ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke();
@@ -630,8 +630,8 @@ function dibujarPlano(){
   ctx.font='600 9.5px ui-monospace, monospace'; ctx.fillStyle=cSuave; ctx.textAlign='center';
   var rot = function(m){ return E.muroVerde===m ? ' · VERDE' : ''; };
   ctx.fillStyle = E.muroVerde==='norte' ? E.verde : cSuave;
-  ctx.fillText('MURO LARGO 3.21'+rot('norte'), PX(M.W/2), PY(M.D)-10);
-  ctx.fillStyle=cSuave; ctx.fillText('VENTANA', PX((vx0+vx1)/2), PY(0)+12);
+  ctx.fillText('MURO LARGO 3.21'+rot('norte'), PX(M.W/2), PY(M.D)+12);
+  ctx.fillStyle=cSuave; ctx.fillText('VENTANA', PX((vx0+vx1)/2), PY(0)-10);
   ctx.save(); ctx.translate(PX(0)-13, PY(M.D/2)); ctx.rotate(-Math.PI/2);
   ctx.fillStyle = E.muroVerde==='oeste' ? E.verde : cSuave; ctx.fillText('ACCESO'+rot('oeste'), 0,0); ctx.restore();
   ctx.save(); ctx.translate(PX(M.W)+13, PY(M.D/2)); ctx.rotate(Math.PI/2);
@@ -675,7 +675,7 @@ function detectarChoques(){
 var arrastre = null;
 function aMundo(ev){
   var r = lonaPlano.getBoundingClientRect();
-  return { x:(ev.clientX-r.left-vista.ox)/vista.esc, z:M.D-(ev.clientY-r.top-vista.oy)/vista.esc };
+  return { x:(ev.clientX-r.left-vista.ox)/vista.esc, z:(ev.clientY-r.top-vista.oy)/vista.esc };
 }
 lonaPlano.addEventListener('pointerdown', function(ev){
   var p = aMundo(ev), tocada=null;
@@ -1227,7 +1227,7 @@ function iniciar3D(){
   cam=new THREE.PerspectiveCamera(52,1,0.05,60);
   orb=new THREE.OrbitControls(cam, lona3d);
   orb.enableDamping=true; orb.dampingFactor=.08;
-  orb.minDistance=0.7; orb.maxDistance=13; orb.maxPolarAngle=Math.PI*0.495;
+  orb.minDistance=0.7; orb.maxDistance=20; orb.maxPolarAngle=Math.PI*0.5;
   orb.addEventListener('change', pedirCuadro);
 
   esc3.add(new THREE.HemisphereLight(0xEAF3F0, 0xB8B0A0, 0.62));
@@ -1251,6 +1251,7 @@ function redimensionar3D(){
   var r=lona3d.getBoundingClientRect(); if(r.width<2) return;
   ren.setSize(r.width, r.height, false);
   cam.aspect=r.width/r.height; cam.updateProjectionMatrix();
+  if(vistaActual==='cenital'){ aplicarVista('cenital'); return; }
   pedirCuadro();
 }
 function ajustarCaras(){
@@ -1271,19 +1272,34 @@ function pedirCuadro(){
   requestAnimationFrame(function(){ pedido=false; ajustarCaras(); ren.render(esc3,cam); });
 }
 
+var vistaActual='conjunto';
 var VISTAS = {
   conjunto:  {nom:'Conjunto',        c:[-2.3, 3.0, -1.7],    t:[M.W*0.55, 1.00, M.D*0.5]},
   entrada:   {nom:'Desde la puerta', c:[0.45, 1.58, 0.80],   t:[M.W, 1.25, 1.55]},
   muroVerde: {nom:'Muro verde',      c:[0.75, 1.45, 1.50],   t:[M.W, 1.45, 1.50]},
   escritorio:{nom:'Escritorio',      c:[0.95, 1.35, 0.55],   t:[2.45, 0.95, 1.60]},
   galeria:   {nom:'Galería',         c:[2.30, 1.45, 0.75],   t:[1.70, 1.55, M.D]},
-  cenital:   {nom:'Cenital',         c:[M.W/2+0.01, 5.6, M.D/2], t:[M.W/2, 0, M.D/2]}
+  cenital:   {nom:'Cenital',         c:[M.W/2, 6.5, M.D/2],      t:[M.W/2, 0, M.D/2], fov:34, arriba:[0,0,-1], encuadra:true}
 };
 function aplicarVista(k){
   if(!cam) return;
   var v=VISTAS[k]; if(!v) return;
-  cam.position.set(v.c[0], v.c[1], v.c[2]);
+  // La cenital se orienta igual que la planta acotada: +X a la derecha, +Z hacia abajo.
+  var ar=v.arriba||[0,1,0];
+  cam.up.set(ar[0],ar[1],ar[2]);
+  var fov=v.fov||52;
+  if(cam.fov!==fov){ cam.fov=fov; cam.updateProjectionMatrix(); }
+  if(v.encuadra){
+    // Hay que encuadrar la coronación de los muros, no el piso: está 2.45 m
+    // más cerca de la cámara y se abre hacia fuera por la perspectiva.
+    var rad=fov*Math.PI/180;
+    var necesita=Math.max(M.D*1.14, (M.W*1.14)/(cam.aspect||1.33));
+    cam.position.set(M.W/2, M.H + (necesita/2)/Math.tan(rad/2), M.D/2);
+  } else {
+    cam.position.set(v.c[0], v.c[1], v.c[2]);
+  }
   orb.target.set(v.t[0], v.t[1], v.t[2]);
+  vistaActual=k;
   orb.update(); pedirCuadro();
   Array.prototype.forEach.call(document.querySelectorAll('#vistas .chip'), function(b){
     b.setAttribute('aria-pressed', String(b.dataset.vista===k));
@@ -1351,7 +1367,7 @@ function sincronizar(){
 function reconstruir(){
   guardar();
   if(hay3D && esc3){ construirCuarto(); construirMuebles(); }
-  dibujarPlano(); pintarCotas(); pintarLectura(); pintarTabla();
+  dibujarPlano(); pedirCuadro(); pintarCotas(); pintarLectura(); pintarTabla();
 }
 
 var CATALOGO = [
